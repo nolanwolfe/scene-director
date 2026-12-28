@@ -10,12 +10,12 @@ scene-director "A lone lighthouse on a basalt cliff at blue hour, storm rolling 
 lamp the only saturated color. Low angle, wide lens, the lighthouse on the right third."
 ```
 
-Built by [Wolfe Agents](https://wolfeagents.com) on the Claude API (Claude Opus 5.5).
+Built by [Wolfe Agents](https://wolfeagents.com) on the Claude API (Claude Opus 5.6 by default; configurable).
 
 ## How it works
 
 ```
- brief ──▶ Claude Opus 5.5 ──tool calls──▶ Python agent loop ──JSON/socket──▶ Blender add-on
+ brief ──▶ Claude Opus 5.6 ──tool calls──▶ Python agent loop ──JSON/socket──▶ Blender add-on
               ▲                                   │                              (bpy, main thread)
               └──── renders (images) + stdout ◀───┘
 ```
@@ -43,7 +43,7 @@ Design choices worth noting:
 - **Streaming with eager tool input.** Long `bpy` scripts stream as they're written. Because
   eager streaming skips server-side validation, every tool input is validated against its schema
   before it runs, and turns cut off by `max_tokens` are never executed.
-- **Adaptive thinking + effort.** Opus 5.5 decides how much to think per turn; `--effort`
+- **Adaptive thinking + effort.** Opus decides how much to think per turn; `--effort`
   trades depth for speed and cost. Thinking summaries stream to the terminal so you can watch
   the director reason.
 - **Refusal fallback.** Requests opt into server-side `fallbacks: "default"`.
@@ -76,7 +76,8 @@ Test the Blender side with no API calls: `python tests/smoke_bridge.py`.
 
 ## Security
 
-`run_blender_python` executes model-written Python with your user's permissions. The bridge
+`run_blender_python` executes model-written Python with your user's permissions. There is
+**no sandbox**: treat briefs and model output as code execution. The bridge
 binds to `127.0.0.1` only, so nothing off the machine can reach it. To drive it remotely,
 SSH in (for example over Tailscale) and run the CLI there. Run it in an account or VM
 you're comfortable giving that access to.
@@ -84,3 +85,29 @@ you're comfortable giving that access to.
 ## License
 
 MIT
+
+## Status and measured results (Dec 28, 2026)
+
+Honest status: the Blender pipeline is verified; the live Claude loop is implemented
+but not yet exercised end-to-end (first live run pending API credentials).
+
+| Check | Result | Mode |
+|---|---|---|
+| Bridge smoke test (`tests/smoke_bridge.py`) | Pass — Eevee preview 0.6s, Cycles 0.3s, .blend + final render saved | Headless Blender 5.1.2, no API |
+| Unit tests (`python -m unittest discover tests`) | 8/8 pass | No Blender/API |
+| Eval harness (`python evals/run_evals.py`) | 10/10 pass | **Mock** — deterministic stub bpy; verifies pipeline + scoring, not model quality |
+| Live Claude agent (tool use → render → vision critique) | Not yet run | Real mode pending |
+
+Evals: `evals/cases.json` holds 10 briefs with expected objects; `evals/run_evals.py`
+scores valid Python / objects present / camera set / render produced, identically in
+mock and real (`--real`, needs `ANTHROPIC_API_KEY`) modes. Example mock render:
+`examples/candlelit-desk-mock.png` (stub primitives, labeled as mock).
+
+Model: `--model` flag or `SCENE_DIRECTOR_MODEL` env var; default `claude-opus-5-6`.
+
+## Disclosure
+
+Built by Nolan Wolfe with AI assistance (Claude Code for the initial build; Muse
+orchestrated an overnight verification/eval pass over SSH with Nolan's explicit
+confirmation). Design decisions, scope, and final review are Nolan's.
+The Status section above lists what has been verified and what is still untested.

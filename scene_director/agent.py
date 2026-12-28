@@ -4,6 +4,7 @@ looks at the render, and revises until the frame matches the brief."""
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import anthropic
 
 from .tools import TOOLS, Toolbox, validate
 
-MODEL = "claude-opus-5-5"
+MODEL = os.environ.get("SCENE_DIRECTOR_MODEL", "claude-opus-5-6")
 BETAS = ["server-side-fallback-2026-07-01"]
 
 SYSTEM_PROMPT = """\
@@ -61,7 +62,8 @@ def _strip_images(content):
 
 class SceneDirector:
     def __init__(self, toolbox: Toolbox, *, effort: str = "high", max_turns: int = 40,
-                 client: anthropic.Anthropic | None = None):
+                 model: str = MODEL, client: anthropic.Anthropic | None = None):
+        self.model = model
         self.client = client or anthropic.Anthropic()
         self.toolbox = toolbox
         self.effort = effort
@@ -71,7 +73,7 @@ class SceneDirector:
     def _request(self):
         """One streamed model turn. Prints text and thinking summaries as they arrive."""
         with self.client.beta.messages.stream(
-            model=MODEL,
+            model=self.model,
             max_tokens=64000,
             system=SYSTEM_PROMPT,
             tools=TOOLS,

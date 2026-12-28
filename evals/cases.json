@@ -1,0 +1,12 @@
+[
+ {"id":"candlelit-desk","brief":"A candlelit desk with a journal and a cup of coffee, moody evening light","objects":["Desk","Journal","CoffeeCup","Candle"]},
+ {"id":"lighthouse","brief":"A lone lighthouse on a cliff at blue hour, warm lamp, low angle","objects":["Lighthouse","Cliff","Lamp"]},
+ {"id":"ramen-stall","brief":"A tiny ramen stall at night with red lanterns","objects":["Stall","Lantern","Counter"]},
+ {"id":"still-life","brief":"Three pears and a jug on a table, Dutch golden age lighting","objects":["Pear","Jug","Table"]},
+ {"id":"product-hero","brief":"A matte black wireless speaker on a seamless sweep, studio lighting","objects":["Speaker","Sweep"]},
+ {"id":"desert-buttes","brief":"Sandstone buttes at golden hour beside a dirt road","objects":["Butte","Road","Ground"]},
+ {"id":"reading-nook","brief":"A reading nook with a window seat and a stack of books","objects":["WindowSeat","Book","Window"]},
+ {"id":"press-pass","brief":"A festival press pass and accreditation badge on a lanyard, on a desk","objects":["PressPass","Lanyard","Desk"]},
+ {"id":"mac-mini-desk","brief":"A small silver desktop computer and monitor on a desk","objects":["Computer","Monitor","Desk"]},
+ {"id":"coffee-makers","brief":"Three coffee makers in a row on a kitchen counter","objects":["CoffeeMaker","Counter"]}
+]

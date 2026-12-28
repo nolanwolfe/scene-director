@@ -30,6 +30,7 @@ def main(argv=None) -> int:
     p.add_argument("--engine", default="eevee", choices=["eevee", "cycles", "workbench"])
     p.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
     p.add_argument("--max-turns", type=int, default=40)
+    p.add_argument("--model", default=None, help="Claude model id (default: SCENE_DIRECTOR_MODEL env or claude-opus-5-6).")
     p.add_argument("--out", type=Path, default=Path("runs"))
     args = p.parse_args(argv)
 
@@ -57,7 +58,7 @@ def main(argv=None) -> int:
         if not args.keep_scene:
             bridge.call("reset")
         toolbox = Toolbox(bridge, run_dir.resolve(), engine=args.engine)
-        result = SceneDirector(toolbox, effort=args.effort, max_turns=args.max_turns).run(brief)
+        result = SceneDirector(toolbox, effort=args.effort, max_turns=args.max_turns, **({"model": args.model} if args.model else {})).run(brief)
     finally:
         if blender:
             blender.terminate()

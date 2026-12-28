@@ -1,0 +1,14 @@
+{
+ "mode": "mock",
+ "case": {
+  "id": "candlelit-desk",
+  "brief": "A candlelit desk with a journal and a cup of coffee, moody evening light",
+  "objects": [
+   "Desk",
+   "Journal",
+   "CoffeeCup",
+   "Candle"
+  ]
+ },
+ "note": "Stub-generated primitives rendered headless in Eevee; verifies pipeline, not model quality."
+}
