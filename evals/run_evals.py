@@ -9,7 +9,9 @@ Real mode (--real): runs the actual Claude agent per case. Requires
 ANTHROPIC_API_KEY in the environment. Implemented but untested until first live run.
 
 Scoring per case (same both modes): generated code is valid Python, expected
-objects present in scene, active camera set, render file produced.
+objects present in scene, active camera set, render file produced. Each result
+also carries a usage record (evals/cost.py): mock reports zero / not
+applicable; real mode will record API token usage for cost-per-scene.
 """
 from __future__ import annotations
 import argparse, json, os, sys, tempfile
@@ -17,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scene_director.bridge import BlenderBridge, launch_headless
 from scene_director.tools import Toolbox
+from evals.cost import mock_usage
 
 CASES = json.loads((Path(__file__).parent / "cases.json").read_text())
 
@@ -52,7 +55,7 @@ def score(case, code, scene_info: dict, render_path: Path | None) -> dict:
         "render_produced": bool(render_path and render_path.exists() and render_path.stat().st_size > 0),
     }
     return {"id": case["id"], "checks": checks, "passed": all(checks.values()),
-            "objects_found": present}
+            "objects_found": present, "usage": mock_usage()}
 
 def run_mock(port=9878, keep_example=False):
     out = Path(tempfile.mkdtemp(prefix="sd-evals-"))

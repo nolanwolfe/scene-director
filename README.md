@@ -1,9 +1,20 @@
 # Scene Director
 
-**A Claude agent that directs Blender.** Give it a creative brief; it plans the shot like a
-cinematographer, builds the set, lights and camera in Blender, renders a preview, *looks at
-the frame*, and revises until the image matches the brief. Then it saves the `.blend`,
+**A Claude agent that directs Blender — and critiques its own frames.** Give it a creative
+brief; it plans the shot like a cinematographer, builds the set, lights and camera in
+Blender, renders a preview, *looks at the frame*, and revises until the image matches the
+brief. The differentiator is that vision loop: code that runs without errors can still
+produce a bad picture, so Claude judges the rendered image — composition, lighting, missing
+objects — and fixes what it sees, iteration by iteration. Then it saves the `.blend`,
 renders the final frame and writes director's notes explaining its choices.
+
+## Before / after: the critique loop
+
+> **Live run pending Dec 29, 2026.** This section will show iteration 1 vs. the final
+> frame from the first supervised live run, with Claude's own critique quoted between
+> them. No live images exist yet, so nothing is shown here rather than faking it; the
+> only render in this repo today is the labeled mock example
+> (`examples/candlelit-desk-mock.png`, stub primitives). See Status below.
 
 ```
 scene-director "A lone lighthouse on a basalt cliff at blue hour, storm rolling in, warm
@@ -86,7 +97,7 @@ you're comfortable giving that access to.
 
 MIT
 
-## Status and measured results (Dec 28, 2026)
+## Status and measured results (Dec 29, 2026)
 
 Honest status: the Blender pipeline is verified; the live Claude loop is implemented
 but not yet exercised end-to-end (first live run pending API credentials).
@@ -94,7 +105,7 @@ but not yet exercised end-to-end (first live run pending API credentials).
 | Check | Result | Mode |
 |---|---|---|
 | Bridge smoke test (`tests/smoke_bridge.py`) | Pass — Eevee preview 0.6s, Cycles 0.3s, .blend + final render saved | Headless Blender 5.1.2, no API |
-| Unit tests (`python -m unittest discover tests`) | 8/8 pass | No Blender/API |
+| Unit tests (`python -m unittest discover tests`) | 11/11 pass | No Blender/API |
 | Eval harness (`python evals/run_evals.py`) | 10/10 pass | **Mock** — deterministic stub bpy; verifies pipeline + scoring, not model quality |
 | Live Claude agent (tool use → render → vision critique) | Not yet run | Real mode pending |
 
@@ -104,6 +115,28 @@ mock and real (`--real`, needs `ANTHROPIC_API_KEY`) modes. Example mock render:
 `examples/candlelit-desk-mock.png` (stub primitives, labeled as mock).
 
 Model: `--model` flag or `SCENE_DIRECTOR_MODEL` env var; default `claude-opus-5-6`.
+
+## Future work
+
+Ideas from community feedback and the design's own open questions — deliberately
+*not* built yet. The current version stays Claude-only so the eval baseline
+(pass rate, iterations, cost per scene) is clean before anything is compared
+against it.
+
+- **Multi-model critique.** An independent critic — a different or cheaper
+  vision model reviewing intermediate renders while Claude builds — could catch
+  blind spots the builder overlooks and cut cost per scene, since preview
+  critique doesn't need the strongest model. Worth testing only after the
+  Claude-only baseline numbers exist.
+- **Cost per scene, measured.** `evals/cost.py` records API token usage per
+  run and estimates USD from caller-supplied rates (no hard-coded prices);
+  mock mode reports zero / not applicable. Real numbers land with the first
+  live eval run.
+- **Iteration caps for cost.** Bound critique iterations and preview size so a
+  scene has a predictable cost ceiling, and report quality vs. cap in evals.
+- **Failure log.** Real `bpy` mistakes and loop recoveries get logged in
+  [`docs/failure-log.md`](docs/failure-log.md) — currently empty, pending the
+  first live run.
 
 ## Disclosure
 
