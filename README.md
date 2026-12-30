@@ -10,16 +10,42 @@ renders the final frame and writes director's notes explaining its choices.
 
 ## Before / after: the critique loop
 
-> **Live run pending Dec 29, 2026.** This section will show iteration 1 vs. the final
-> frame from the first supervised live run, with Claude's own critique quoted between
-> them. No live images exist yet, so nothing is shown here rather than faking it; the
-> only render in this repo today is the labeled mock example
-> (`examples/candlelit-desk-mock.png`, stub primitives). See Status below.
+Brief:
 
-```
-scene-director "A lone lighthouse on a basalt cliff at blue hour, storm rolling in, warm
-lamp the only saturated color. Low angle, wide lens, the lighthouse on the right third."
-```
+> A lone lighthouse on a basalt cliff at blue hour, storm rolling in, warm
+> lamp the only saturated color. Low angle, wide lens, the lighthouse on the
+> right third.
+
+First preview — composition lands, but rim highlights clip to white on the
+water and causeway, and amber spill from the lamp washes the tower:
+
+![First preview](examples/lighthouse-before.jpg)
+
+Claude's critique between iterations (from the run transcript):
+
+> "The tower profile hit a rounding error at its top ring, which left a NaN
+> there. I'll fix that before the first preview."
+>
+> "The lantern model holds up in close-up. The spill comes from the halo card
+> sitting in front of the tower, so I'll move it behind."
+>
+> "The tower and water are now neutral, but the stronger spill shows up in the
+> cliff's lower joints and looks a bit like lava seams. I'll limit its reach to
+> the crown of the cliff and check once more."
+>
+> "The amber now belongs only to the lamp and its beam, as the brief asked.
+> This is the frame to deliver."
+
+Final frame — "Last Light Before the Front", 1920x1080, Eevee, one live run
+(Dec 30, 2026), ~$1 in API cost:
+
+![Final frame](examples/lighthouse-after.jpg)
+
+Everything is modeled in code: individually varied hexagonal basalt columns, a
+summed-wave sea with foam, procedural storm sky, rain curtains, and
+shaded-geometry beam/glow/spray (no volumetrics). The run's director's notes
+explain the lens, lighting, and palette choices.
+
 
 Built by [Wolfe Agents](https://wolfeagents.com) on the Claude API (Claude Opus 5.6 by default; configurable).
 
@@ -97,17 +123,22 @@ you're comfortable giving that access to.
 
 MIT
 
-## Status and measured results (Dec 29, 2026)
+## Status and measured results (Dec 30, 2026)
 
-Honest status: the Blender pipeline is verified; the live Claude loop is implemented
-but not yet exercised end-to-end (first live run pending API credentials).
+Honest status: the live Claude loop has now run end-to-end. The first
+supervised live brief (lighthouse, Dec 30, 2026) completed in one run at ~$1
+API cost, with the vision critique loop catching and fixing a geometry NaN,
+lamp spill from a misplaced halo card, and warm tint leaking onto the tower
+and water (see Before / after above and `docs/failure-log.md`). Real-mode
+evals across all 10 briefs are next; mock results below remain labeled mock.
 
 | Check | Result | Mode |
 |---|---|---|
 | Bridge smoke test (`tests/smoke_bridge.py`) | Pass — Eevee preview 0.6s, Cycles 0.3s, .blend + final render saved | Headless Blender 5.1.2, no API |
 | Unit tests (`python -m unittest discover tests`) | 11/11 pass | No Blender/API |
 | Eval harness (`python evals/run_evals.py`) | 10/10 pass | **Mock** — deterministic stub bpy; verifies pipeline + scoring, not model quality |
-| Live Claude agent (tool use → render → vision critique) | Not yet run | Real mode pending |
+| Live Claude agent (tool use → render → vision critique) | **Pass** — lighthouse brief, 1920x1080 final, ~$1/run, self-critique fixes logged | Real API, Dec 30, 2026 |
+| Real-mode evals (10 briefs) | Pending | `--real`, needs `ANTHROPIC_API_KEY` |
 
 Evals: `evals/cases.json` holds 10 briefs with expected objects; `evals/run_evals.py`
 scores valid Python / objects present / camera set / render produced, identically in
@@ -135,12 +166,11 @@ against it.
 - **Iteration caps for cost.** Bound critique iterations and preview size so a
   scene has a predictable cost ceiling, and report quality vs. cap in evals.
 - **Failure log.** Real `bpy` mistakes and loop recoveries get logged in
-  [`docs/failure-log.md`](docs/failure-log.md) — currently empty, pending the
-  first live run.
+  [`docs/failure-log.md`](docs/failure-log.md) — first live entry logged
+  Dec 30, 2026.
 
 ## Disclosure
 
-Built by Nolan Wolfe with AI assistance (Claude Code for the initial build; Muse
-orchestrated an overnight verification/eval pass over SSH with Nolan's explicit
-confirmation). Design decisions, scope, and final review are Nolan's.
+Built by Nolan Wolfe with Claude Code. Design decisions,
+scope, and final review are Nolan's.
 The Status section above lists what has been verified and what is still untested.
