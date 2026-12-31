@@ -1,5 +1,7 @@
 # Scene Director
 
+How I built this: [HOW_I_BUILT_THIS.md](HOW_I_BUILT_THIS.md)
+
 **A Claude agent that directs Blender — and critiques its own frames.** Give it a creative
 brief; it plans the shot like a cinematographer, builds the set, lights and camera in
 Blender, renders a preview, *looks at the frame*, and revises until the image matches the
